@@ -1,0 +1,128 @@
+{
+  "project_name": "Approximate Negation Based Image Edge Detection Using Multiple Arithmetic Architectures",
+  "export_id": "vlsi_20261228T163343Z_4c646bcc",
+  "export_mode": "combined",
+  "export_version": "2.0.0",
+  "schema_version": "2.0.0",
+  "generated_at_utc": "2026-12-28T16:33:43.732393+00:00",
+  "input_image_identifier": "sample_benchmark_house",
+  "image_dimensions": {
+    "width": 143,
+    "height": 225,
+    "pixel_count": 32175
+  },
+  "configuration": {
+    "architecture": "ctcn",
+    "parameter_m": 2,
+    "word_width_bits": 11,
+    "pixel_width_bits": 8,
+    "gradient_width_bits": 11,
+    "magnitude_width_bits": 12,
+    "border_policy": "reflect",
+    "sobel_convention": "3x3_2d_correlation_unflipped",
+    "expected_gx_gy_ordering": "row_major_interleaved_gx_then_gy_per_pixel",
+    "magnitude_is_raw_unnormalized": true,
+    "random_seed": 42
+  },
+  "validation_status": "PASS",
+  "file_count": 9,
+  "files": {
+    "expected_edge_magnitude.hex": {
+      "filename": "expected_edge_magnitude.hex",
+      "format": "HEX",
+      "description": "Raw 12-bit unsigned |Gx|+|Gy| edge magnitudes (unnormalized).",
+      "record_count": 32175,
+      "bit_width": 12,
+      "signedness": "unsigned",
+      "size_bytes": 128700,
+      "sha256": "a9f39aa12b81f386091e31e8eb1207339a1eb5d779382431792cd60e4321e895"
+    },
+    "expected_gx_gy.hex": {
+      "filename": "expected_gx_gy.hex",
+      "format": "HEX",
+      "description": "Interleaved row-major Gx, Gy (2 lines per pixel: Gx then Gy).",
+      "record_count": 64350,
+      "bit_width": 11,
+      "signedness": "signed_twos_complement",
+      "size_bytes": 257400,
+      "sha256": "dc026176c08767aa1213b2441069f6b1ba6798300666a9aaa2fe4ed984073937"
+    },
+    "expected_outputs.hex": {
+      "filename": "expected_outputs.hex",
+      "format": "HEX",
+      "description": "Fixed-width expected arithmetic outputs matching input_vectors.hex.",
+      "record_count": 290,
+      "bit_width": 11,
+      "signedness": "signed_twos_complement",
+      "size_bytes": 1160,
+      "sha256": "700cf009a6f7dc3cd91f54b5099813f7b2c0d44b91d1a59fe5a5363e274e3771"
+    },
+    "grayscale_pixels.hex": {
+      "filename": "grayscale_pixels.hex",
+      "format": "HEX",
+      "description": "8-bit row-major grayscale image pixels.",
+      "record_count": 32175,
+      "bit_width": 8,
+      "signedness": "unsigned",
+      "size_bytes": 96525,
+      "sha256": "8a2446910bc832c960c9da12b6b0d5a69e192f805b59c913ef7a70a55dbb2112"
+    },
+    "hardware_config.json": {
+      "filename": "hardware_config.json",
+      "format": "JSON",
+      "description": "Arithmetic architecture and pipeline configuration contract.",
+      "record_count": 1,
+      "bit_width": 11,
+      "signedness": "signed",
+      "size_bytes": 1844,
+      "sha256": "0d9bf863edfcbfe593c3a09050b5630a220af954543f63e1a0648388dda4f9fb"
+    },
+    "image_config.json": {
+      "filename": "image_config.json",
+      "format": "JSON",
+      "description": "Full-image dimensions, ordering, border policy, and Sobel contract.",
+      "record_count": 1,
+      "bit_width": 8,
+      "signedness": "unsigned",
+      "size_bytes": 1301,
+      "sha256": "5f27c0d65677e6dd9750a986754581ec2bc354b9a3e58b7699b985996d2477c1"
+    },
+    "input_vectors.hex": {
+      "filename": "input_vectors.hex",
+      "format": "HEX",
+      "description": "Fixed-width two's-complement arithmetic inputs.",
+      "record_count": 290,
+      "bit_width": 11,
+      "signedness": "signed_twos_complement",
+      "size_bytes": 1160,
+      "sha256": "ca73c4416cc8eaba5098314982a08511c8ad98d404a0c42791fe6382f6f60098"
+    },
+    "intermediate_golden.csv": {
+      "filename": "intermediate_golden.csv",
+      "format": "CSV",
+      "description": "Intermediate bit splits, carry_out, correction, and golden outputs.",
+      "record_count": 290,
+      "bit_width": 11,
+      "signedness": "signed",
+      "size_bytes": 14861,
+      "sha256": "61df9cdbb52156b283eeb12580b103c9dfb88abc709f05738322e0ed418ae03c"
+    },
+    "test_vectors.csv": {
+      "filename": "test_vectors.csv",
+      "format": "CSV",
+      "description": "Standalone arithmetic verification vectors (decimal + HEX).",
+      "record_count": 290,
+      "bit_width": 11,
+      "signedness": "signed",
+      "size_bytes": 12197,
+      "sha256": "cf4a9430c5edd4407b46fdad99a84cb0eb4e004eae794005a84510e6fb82c668"
+    }
+  },
+  "assumptions_and_limitations": [
+    "No local filesystem paths are included in this manifest.",
+    "expected_edge_magnitude.hex stores raw 12-bit unsigned |Gx|+|Gy| values, NOT display-normalized pixels.",
+    "expected_gx_gy.hex stores 2 * H * W lines in row-major order: line 2*i = Gx, line 2*i+1 = Gy.",
+    "CTCN equation uses exact carry-out condition (x_low == 0); confirm against original IEEE paper PDF before hardware tape-out.",
+    "No FPGA/ASIC area, power, or timing measurements are included; hardware implementation is external."
+  ]
+}
