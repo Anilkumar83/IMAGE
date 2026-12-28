@@ -1,0 +1,4 @@
+method,m,n_bits,n_samples,mean_abs_error,mse_arith,min_error,max_error,error_rate,mred,mred_zero_excluded_count
+ones_cpl,0,11,30306,1.000000,1.000000,-1,-1,1.000000,0.170389,0
+tcn,2,11,30306,0.942916,3.771662,-4,0,0.235729,0.082502,0
+ctcn,2,11,30306,0.000000,0.000000,0,0,0.000000,0.000000,0

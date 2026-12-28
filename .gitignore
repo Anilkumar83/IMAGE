@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+
+# Vivado simulation & build artifacts (keep RTL, TB, scripts, verification)
+hardware/sim/xsim.dir/
+hardware/sim/*.jou
+hardware/sim/*.log
+hardware/sim/*.pb
+hardware/sim/*.wdb
+hardware/sim/.Xil/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/

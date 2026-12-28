@@ -1,0 +1,2 @@
+method,method_label,m,mean_abs_error,mse_arith,error_rate,mred,mse_img,psnr,ssim,max_pixel_diff,logic_cost_abs,logic_cost_norm,psnr_finite,quality_per_cost,selection_reason
+ctcn,Corrected TCN (CTCN),1,0.000000,0.000000,0.000000,0.000000,0.000000,inf,1.000000,0,2.000000,0.166667,999.000000,499.500000,Highest PSNR/cost ratio (499.50) among rows with PSNR ≥ 30.0 dB
