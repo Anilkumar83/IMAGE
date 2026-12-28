@@ -235,44 +235,79 @@ def run_web_pipeline(
         diff = np.abs(edge_images[k].astype(np.int32) - edge_images["exact"].astype(np.int32))
         diff_images[k] = arr_to_base64_png(diff, cmap="hot")
 
-    # Generate Sweep Charts (base64)
+    # Generate Sweep Charts (base64) — using REAL values only
+    m_all = sorted(sweep_df["m"].unique())
+    x_min, x_max = (min(m_all), max(m_all)) if m_all else (0, 5)
+    finite_psnrs = sweep_df["psnr"][np.isfinite(sweep_df["psnr"])]
+    has_inf = bool((~np.isfinite(sweep_df["psnr"])).any())
+    lossless_cap = (float(finite_psnrs.max()) + 4.0) if len(finite_psnrs) > 0 else 65.0
+
+    # Chart 1: MAE vs m
     fig1, ax1 = plt.subplots(figsize=(6, 3.5), dpi=120)
     for meth, color, mark in [("ones_cpl", "#e74c3c", "s"), ("tcn", "#e67e22", "^"), ("ctcn", "#3498db", "o")]:
         sub = sweep_df[sweep_df["method"] == meth].sort_values("m")
-        ax1.plot(sub["m"], sub["mean_abs_error"], marker=mark, color=color, label=METHOD_NAMES.get(meth, meth), linewidth=2)
+        if meth == "ones_cpl" and len(sub) == 1:
+            v = float(sub["mean_abs_error"].iloc[0])
+            ax1.hlines(v, x_min, x_max, colors=color, linestyles="--", linewidth=2, label=f"{METHOD_NAMES.get(meth, meth)} ({v:.3f})")
+            ax1.scatter([0], [v], color=color, marker=mark, s=45, zorder=5)
+        else:
+            ax1.plot(sub["m"], sub["mean_abs_error"], marker=mark, color=color, label=METHOD_NAMES.get(meth, meth), linewidth=2)
     ax1.set_xlabel("m (truncated bits)")
     ax1.set_ylabel("MAE")
     ax1.set_title("Mean Absolute Error vs. m")
-    ax1.legend(fontsize=9)
+    ax1.set_xticks(m_all)
+    ax1.legend(fontsize=8)
     ax1.grid(True, linestyle="--", alpha=0.5)
     chart_mae = fig_to_base64_png(fig1)
 
+    # Chart 2: PSNR vs m (real dB values; lossless marked at ceiling)
     fig2, ax2 = plt.subplots(figsize=(6, 3.5), dpi=120)
+    if has_inf:
+        ax2.axhline(lossless_cap, color="#10b981", linestyle=":", linewidth=1.4, label="Lossless (MSE=0, PSNR=∞)")
     for meth, color, mark in [("ones_cpl", "#e74c3c", "s"), ("tcn", "#e67e22", "^"), ("ctcn", "#3498db", "o")]:
         sub = sweep_df[sweep_df["method"] == meth].sort_values("m")
-        psnr_v = sub["psnr"].replace(float("inf"), 60.0)
-        ax2.plot(sub["m"], psnr_v, marker=mark, color=color, label=METHOD_NAMES.get(meth, meth), linewidth=2)
+        psnr_v = sub["psnr"].apply(lambda v: lossless_cap if not np.isfinite(v) else float(v))
+        if meth == "ones_cpl" and len(sub) == 1:
+            v = float(psnr_v.iloc[0])
+            v_txt = "∞" if not np.isfinite(sub["psnr"].iloc[0]) else f"{v:.2f} dB"
+            ax2.hlines(v, x_min, x_max, colors=color, linestyles="--", linewidth=2, label=f"{METHOD_NAMES.get(meth, meth)} ({v_txt})")
+            ax2.scatter([0], [v], color=color, marker=mark, s=45, zorder=5)
+        else:
+            ax2.plot(sub["m"], psnr_v, marker=mark, color=color, label=METHOD_NAMES.get(meth, meth), linewidth=2)
+            for _, r in sub.iterrows():
+                if not np.isfinite(r["psnr"]):
+                    ax2.annotate("∞", (r["m"], lossless_cap + 0.3), ha="center", fontsize=8, fontweight="bold", color=color)
     ax2.set_xlabel("m (truncated bits)")
     ax2.set_ylabel("PSNR (dB)")
-    ax2.set_title("Edge Image PSNR vs. m")
-    ax2.legend(fontsize=9)
+    ax2.set_title("Edge Image PSNR vs. m (Real Values)")
+    ax2.set_xticks(m_all)
+    if has_inf:
+        ax2.set_ylim(top=lossless_cap + 3.0)
+    ax2.legend(fontsize=8)
     ax2.grid(True, linestyle="--", alpha=0.5)
     chart_psnr = fig_to_base64_png(fig2)
 
+    # Chart 3: Quality vs Complexity
     fig3, ax3 = plt.subplots(figsize=(6.5, 3.8), dpi=120)
+    if has_inf:
+        ax3.axhline(lossless_cap, color="#10b981", linestyle=":", linewidth=1.4, label="Lossless (PSNR=∞)")
     for meth, color in [("ones_cpl", "#e74c3c"), ("tcn", "#e67e22"), ("ctcn", "#3498db")]:
         sub = sweep_df[sweep_df["method"] == meth]
-        psnr_v = sub["psnr"].replace(float("inf"), 60.0)
+        psnr_v = sub["psnr"].apply(lambda v: lossless_cap if not np.isfinite(v) else float(v))
         ax3.scatter(sub["logic_cost_abs"], psnr_v, color=color, label=METHOD_NAMES.get(meth, meth), s=70, zorder=5)
         for _, r in sub.iterrows():
-            pv = r["psnr"] if r["psnr"] != float("inf") else 60.0
-            ax3.annotate(f"m={r['m']}", (r["logic_cost_abs"] + 0.08, pv + 0.2), fontsize=8, color=color)
+            is_inf = not np.isfinite(r["psnr"])
+            pv = lossless_cap if is_inf else float(r["psnr"])
+            tag = f"m={r['m']} (∞)" if (is_inf and meth != "ones_cpl") else ("ones" if meth == "ones_cpl" else f"m={r['m']}")
+            ax3.annotate(tag, (r["logic_cost_abs"] + 0.08, pv + 0.2), fontsize=8, color=color)
 
-    best_p = best_config["psnr"] if best_config["psnr"] != float("inf") else 60.0
+    best_p = lossless_cap if not np.isfinite(best_config["psnr"]) else float(best_config["psnr"])
     ax3.scatter([best_config["logic_cost_abs"]], [best_p], color="gold", edgecolor="black", s=180, marker="*", zorder=10, label=f"Best: {best_config['method']}(m={best_config['m']})")
-    ax3.set_xlabel("Estimated Logic Cost (m + 1)")
+    ax3.set_xlabel("Estimated Logic Cost (carry bits / correction proxy)")
     ax3.set_ylabel("PSNR (dB)")
-    ax3.set_title("Image Quality vs. Relative Hardware Cost")
+    ax3.set_title("Image Quality vs. Relative Hardware Cost (Real PSNR)")
+    if has_inf:
+        ax3.set_ylim(top=lossless_cap + 3.0)
     ax3.legend(fontsize=8, loc="lower right")
     ax3.grid(True, linestyle="--", alpha=0.5)
     chart_tradeoff = fig_to_base64_png(fig3)

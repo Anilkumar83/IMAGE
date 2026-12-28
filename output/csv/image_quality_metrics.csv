@@ -1,4 +1,4 @@
 method,mse_img,psnr,ssim,max_pixel_diff
-One's Complement,0.186729,55.418690,0.998218,1
-Truncated-Carry (TCN),0.193566,55.262503,0.998958,2
+One's Complement,0.186729,55.418690,0.998504,1
+Truncated-Carry (TCN),0.193566,55.262503,0.999103,2
 Corrected TCN (CTCN),0.000000,inf,1.000000,0

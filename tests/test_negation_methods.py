@@ -80,6 +80,18 @@ class TestExactNegation(unittest.TestCase):
         vals = rng.integers(-1020, 1021, 500, dtype=np.int32)
         np.testing.assert_array_equal(exact_negation(vals), -vals)
 
+    def test_twos_complement_bit_definition(self):
+        """Verify exact_negation matches explicit 11-bit 2's complement (~x + 1)."""
+        vals = np.arange(-1020, 1021, dtype=np.int32)
+        mask_n = (1 << N) - 1
+        sign_bit = 1 << (N - 1)
+        x_u = vals.astype(np.int64) & mask_n
+        twos_u = ((~x_u) + 1) & mask_n
+        twos_signed = np.where(
+            (twos_u & sign_bit) != 0, twos_u - (1 << N), twos_u
+        ).astype(np.int32)
+        np.testing.assert_array_equal(exact_negation(vals), twos_signed)
+
 
 # ===========================================================================
 class TestOnesComplementNegation(unittest.TestCase):

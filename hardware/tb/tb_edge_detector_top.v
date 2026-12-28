@@ -188,14 +188,12 @@ module tb_edge_detector_top;
         $display("  [INFO] CTCN(M=2) output: Gx=%0d, RawMag=%0d, EdgePixel=%0d", gx_out, mag_raw_out, edge_pixel_out);
         pass_count = pass_count + 1;
 
-        $display("\n[STAGE 5] Testing Diagonal & Complex Texture Edges across all 4 modes...");
+        $display("\n[STAGE 5] Testing Negative Gradient Diagonal Edges across all 4 modes...");
         for (step_idx = 0; step_idx < 4; step_idx = step_idx + 1) begin
-            apply_pixel_window(10, 30, 80, 20, 60, 120, 40, 90, 180, step_idx[1:0], 1'b0);
+            apply_pixel_window(180, 90, 40, 120, 60, 20, 80, 30, 10, step_idx[1:0], 1'b0);
             @(posedge clk);
-            $display("  Mode %0d (%0s): Gx=%0d, Gy=%0d, RawMag=%0d, EdgePixel=%0d",
-                     step_idx,
-                     (step_idx == 0) ? "Exact" : (step_idx == 1) ? "Ones" : (step_idx == 2) ? "TCN" : "CTCN",
-                     gx_out, gy_out, mag_raw_out, edge_pixel_out);
+            $display("  Mode %0d: Gx=%0d, Gy=%0d, RawMag=%0d, EdgePixel=%0d",
+                     step_idx, gx_out, gy_out, mag_raw_out, edge_pixel_out);
             pass_count = pass_count + 1;
         end
 

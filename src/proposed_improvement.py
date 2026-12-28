@@ -95,7 +95,9 @@ def sweep_m_values(
 
     rows = []
     for method in methods:
-        for m in m_values:
+        # One's complement has no parameter m; evaluate once at m=0
+        m_list = [0] if method == "ones_cpl" else m_values
+        for m in m_list:
             # --- Arithmetic error ---
             arith = evaluate_negation_error(
                 grad_pool, method, m, n_bits, negative_only=True
@@ -108,7 +110,7 @@ def sweep_m_values(
                                           method_label=f"{method}(m={m})")
 
             # --- Hardware complexity proxy ---
-            logic_cost_abs, logic_cost_norm = compute_logic_cost(m, n_bits)
+            logic_cost_abs, logic_cost_norm = compute_logic_cost(m, n_bits, method=method)
 
             rows.append({
                 "method":          method,
@@ -134,19 +136,29 @@ def sweep_m_values(
 # Complexity proxy
 # ===========================================================================
 
-def compute_logic_cost(m: int, n_bits: int = 11) -> tuple[float, float]:
+def compute_logic_cost(
+    m: int,
+    n_bits: int = 11,
+    method: str = "ctcn",
+) -> tuple[float, float]:
     """
-    Compute the relative logic cost proxy for CTCN/TCN with parameter *m*.
+    Compute the relative logic cost proxy for each negation architecture.
 
-    See module docstring for the formula.
+    - ones_cpl : inverter-only, 0 carry bits        -> 0.5
+    - tcn(m)   : m-bit carry chain, no correction   -> max(0.5, float(m))
+    - ctcn(m)  : m-bit carry chain + correction     -> float(m + 1)
 
     Returns
     -------
     (logic_cost_abs, logic_cost_norm)
-        logic_cost_abs  = m + 1  (absolute count)
-        logic_cost_norm = (m + 1) / (n_bits + 1)  (normalised to [0, 1])
     """
-    cost_abs  = float(m + 1)
+    m_key = method.lower()
+    if m_key == "ones_cpl":
+        cost_abs = 0.5
+    elif m_key == "tcn":
+        cost_abs = 0.5 if m == 0 else float(m)
+    else:
+        cost_abs = float(m + 1)
     cost_norm = cost_abs / (n_bits + 1)
     return cost_abs, cost_norm
 
@@ -220,35 +232,42 @@ def plot_error_vs_m(
     title: str = "Arithmetic Error vs. m",
 ) -> None:
     """
-    Plot arithmetic error metric vs m for each method.
-
-    Parameters
-    ----------
-    df         : pd.DataFrame from sweep_m_values()
-    output_dir : str  directory to save the figure
-    metric     : str  column name in df
-    title      : str
+    Plot real arithmetic error metric vs m for each method.
+    One's complement (independent of m) is drawn as a horizontal reference line.
     """
     fig, ax = plt.subplots(figsize=(8, 5))
     colors = {"ones_cpl": "#e74c3c", "tcn": "#e67e22", "ctcn": "#3498db"}
     markers = {"ones_cpl": "s", "tcn": "^", "ctcn": "o"}
 
+    m_vals_all = sorted(df["m"].unique())
+    x_min = min(m_vals_all) if m_vals_all else 0
+    x_max = max(m_vals_all) if m_vals_all else 5
+
     for method in df["method"].unique():
         sub = df[df["method"] == method].sort_values("m")
         label = METHOD_NAMES.get(method, method)
-        ax.plot(
-            sub["m"], sub[metric],
-            marker=markers.get(method, "x"),
-            color=colors.get(method, "gray"),
-            label=label,
-            linewidth=2, markersize=7,
-        )
+        if method == "ones_cpl" and len(sub) == 1:
+            val = float(sub[metric].iloc[0])
+            ax.hlines(
+                val, x_min, x_max,
+                colors=colors["ones_cpl"], linestyles="--", linewidth=2,
+                label=f"{label} ({val:.4f})",
+            )
+            ax.scatter([0], [val], color=colors["ones_cpl"], marker="s", s=60, zorder=5)
+        else:
+            ax.plot(
+                sub["m"], sub[metric],
+                marker=markers.get(method, "x"),
+                color=colors.get(method, "gray"),
+                label=label,
+                linewidth=2, markersize=7,
+            )
 
     ax.set_xlabel("m (truncated bits)", fontsize=12)
     ax.set_ylabel(_metric_ylabel(metric), fontsize=12)
     ax.set_title(title, fontsize=13, fontweight="bold")
-    ax.legend(fontsize=11)
-    ax.set_yscale("log") if metric in ("mean_abs_error", "mse_arith") else None
+    ax.set_xticks(m_vals_all)
+    ax.legend(fontsize=10)
     ax.grid(True, linestyle="--", alpha=0.6)
     plt.tight_layout()
 
@@ -261,27 +280,60 @@ def plot_error_vs_m(
 
 
 def plot_psnr_vs_m(df: pd.DataFrame, output_dir: str) -> None:
-    """Plot PSNR vs m for each method."""
+    """Plot real PSNR (dB) vs m, marking lossless (MSE=0, PSNR=∞) explicitly."""
     fig, ax = plt.subplots(figsize=(8, 5))
     colors  = {"ones_cpl": "#e74c3c", "tcn": "#e67e22", "ctcn": "#3498db"}
     markers = {"ones_cpl": "s", "tcn": "^", "ctcn": "o"}
 
+    m_vals_all = sorted(df["m"].unique())
+    x_min = min(m_vals_all) if m_vals_all else 0
+    x_max = max(m_vals_all) if m_vals_all else 5
+
+    finite_vals = df["psnr"][np.isfinite(df["psnr"])]
+    has_inf = bool((~np.isfinite(df["psnr"])).any())
+    lossless_cap = (float(finite_vals.max()) + 4.0) if len(finite_vals) > 0 else 65.0
+
+    if has_inf:
+        ax.axhline(
+            lossless_cap, color="#10b981", linestyle=":", linewidth=1.5,
+            label="Lossless Ceiling (MSE = 0, PSNR = ∞)",
+        )
+
     for method in df["method"].unique():
         sub = df[df["method"] == method].sort_values("m")
         label = METHOD_NAMES.get(method, method)
-        psnr_vals = sub["psnr"].replace(float("inf"), 60.0)
-        ax.plot(
-            sub["m"], psnr_vals,
-            marker=markers.get(method, "x"),
-            color=colors.get(method, "gray"),
-            label=label,
-            linewidth=2, markersize=7,
-        )
+        psnr_plot = sub["psnr"].apply(lambda v: lossless_cap if not np.isfinite(v) else float(v))
+
+        if method == "ones_cpl" and len(sub) == 1:
+            val = float(psnr_plot.iloc[0])
+            val_txt = "∞" if not np.isfinite(sub["psnr"].iloc[0]) else f"{val:.2f} dB"
+            ax.hlines(
+                val, x_min, x_max,
+                colors=colors["ones_cpl"], linestyles="--", linewidth=2,
+                label=f"{label} ({val_txt})",
+            )
+            ax.scatter([0], [val], color=colors["ones_cpl"], marker="s", s=60, zorder=5)
+        else:
+            ax.plot(
+                sub["m"], psnr_plot,
+                marker=markers.get(method, "x"),
+                color=colors.get(method, "gray"),
+                label=label,
+                linewidth=2, markersize=7,
+            )
+            for _, row in sub.iterrows():
+                if not np.isfinite(row["psnr"]):
+                    ax.annotate("∞", (row["m"], lossless_cap + 0.3),
+                                ha="center", fontsize=9, fontweight="bold",
+                                color=colors.get(method, "gray"))
 
     ax.set_xlabel("m (truncated bits)", fontsize=12)
     ax.set_ylabel("PSNR (dB)", fontsize=12)
-    ax.set_title("PSNR vs. m", fontsize=13, fontweight="bold")
-    ax.legend(fontsize=11)
+    ax.set_title("PSNR vs. m (Real Values; ∞ = Lossless)", fontsize=13, fontweight="bold")
+    ax.set_xticks(m_vals_all)
+    if has_inf:
+        ax.set_ylim(top=lossless_cap + 3.0)
+    ax.legend(fontsize=10)
     ax.grid(True, linestyle="--", alpha=0.6)
     plt.tight_layout()
 
@@ -299,17 +351,25 @@ def plot_quality_vs_complexity(
     best_config: dict | None = None,
 ) -> None:
     """
-    Scatter plot of PSNR (image quality) vs estimated logic cost.
-
-    Each point represents one (method, m) combination.
-    The best configuration is highlighted with an annotation.
+    Scatter plot of real PSNR (dB) vs estimated logic cost.
+    Lossless points (MSE=0, PSNR=∞) are plotted on a clearly labeled ∞ ceiling.
     """
     fig, ax = plt.subplots(figsize=(8, 6))
-    colors  = {"ones_cpl": "#e74c3c", "tcn": "#e67e22", "ctcn": "#3498db"}
+    colors = {"ones_cpl": "#e74c3c", "tcn": "#e67e22", "ctcn": "#3498db"}
+
+    finite_vals = df["psnr"][np.isfinite(df["psnr"])]
+    has_inf = bool((~np.isfinite(df["psnr"])).any())
+    lossless_cap = (float(finite_vals.max()) + 4.0) if len(finite_vals) > 0 else 65.0
+
+    if has_inf:
+        ax.axhline(
+            lossless_cap, color="#10b981", linestyle=":", linewidth=1.5,
+            label="Lossless (MSE = 0, PSNR = ∞)",
+        )
 
     for method in df["method"].unique():
         sub = df[df["method"] == method]
-        psnr_vals = sub["psnr"].replace(float("inf"), 60.0)
+        psnr_vals = sub["psnr"].apply(lambda v: lossless_cap if not np.isfinite(v) else float(v))
         label = METHOD_NAMES.get(method, method)
         ax.scatter(
             sub["logic_cost_abs"], psnr_vals,
@@ -317,25 +377,31 @@ def plot_quality_vs_complexity(
             label=label, s=90, zorder=5,
         )
         for _, row in sub.iterrows():
-            p = row["psnr"] if row["psnr"] != float("inf") else 60.0
+            is_inf = not np.isfinite(row["psnr"])
+            p = lossless_cap if is_inf else float(row["psnr"])
+            tag = f"m={row['m']} (∞)" if (is_inf and method != "ones_cpl") else (
+                "ones" if method == "ones_cpl" else f"m={row['m']}"
+            )
             ax.annotate(
-                f"m={row['m']}",
-                (row["logic_cost_abs"] + 0.05, p + 0.3),
+                tag,
+                (row["logic_cost_abs"] + 0.06, p + 0.25),
                 fontsize=8, color=colors.get(method, "gray"),
             )
 
     if best_config:
-        p_best = best_config["psnr"] if best_config["psnr"] != float("inf") else 60.0
+        p_best = lossless_cap if not np.isfinite(best_config["psnr"]) else float(best_config["psnr"])
         ax.scatter(
             best_config["logic_cost_abs"], p_best,
-            color="gold", s=200, marker="*", zorder=10,
+            color="gold", edgecolor="black", s=220, marker="*", zorder=10,
             label=f'Best: {best_config["method"]}(m={int(best_config["m"])})',
         )
 
-    ax.set_xlabel("Estimated Logic Cost (m + 1)", fontsize=12)
+    ax.set_xlabel("Estimated Logic Cost (carry bits / correction proxy)", fontsize=12)
     ax.set_ylabel("PSNR (dB)", fontsize=12)
-    ax.set_title("Image Quality vs. Estimated Hardware Cost\n(proxy – not actual ASIC data)",
+    ax.set_title("Image Quality vs. Estimated Hardware Cost\n(real PSNR values; proxy cost – not actual ASIC data)",
                  fontsize=12, fontweight="bold")
+    if has_inf:
+        ax.set_ylim(top=lossless_cap + 3.0)
     ax.legend(fontsize=10)
     ax.grid(True, linestyle="--", alpha=0.6)
     plt.tight_layout()
