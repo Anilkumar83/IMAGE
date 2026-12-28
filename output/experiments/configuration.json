@@ -1,0 +1,13 @@
+{
+  "experiment_id": "exp_20261228T143813Z_2be982aa",
+  "timestamp_utc": "2026-12-28T14:38:13.637812+00:00",
+  "configuration": {
+    "max_dim": 512,
+    "m_tcn": 2,
+    "m_ctcn": 2,
+    "n_bits": 11,
+    "norm_mode": "normalize",
+    "border_policy": "reflect",
+    "use_correlation": 1
+  }
+}

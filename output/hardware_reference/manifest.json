@@ -1,0 +1,56 @@
+{
+  "dataset_a_vectors": 284,
+  "dataset_b_vectors": 32175,
+  "readback_verified": true,
+  "readback_checks": {
+    "negation_inputs.hex": true,
+    "negation_expected.hex": true,
+    "pixels.hex": true,
+    "gradients_gx.hex": true,
+    "gradients_gy.hex": true,
+    "magnitude_expected.hex": true,
+    "edge_expected.hex": true
+  },
+  "files": {
+    "hardware_config.json": {
+      "size_bytes": 485,
+      "sha256": "417ef47e96aef7097fb5549f92716d0baf77d1b9ff2899b000e7539b7967b932"
+    },
+    "negation_inputs.hex": {
+      "size_bytes": 1420,
+      "sha256": "132e1a85c0dc3ad6d28166e6ac4113a53930e643d2b84da01e4c575a07ecf13e"
+    },
+    "negation_expected.hex": {
+      "size_bytes": 1420,
+      "sha256": "b0356c3d5a30e61c73eedabe802f7b52fed76547f6c12cdd6f25bcb5ae8227af"
+    },
+    "test_vectors.csv": {
+      "size_bytes": 13231,
+      "sha256": "ba5ba113c39ca1adbf9cb902c130bab0d339b0a12f0ffb79b371e0c6c4d0efc7"
+    },
+    "pixels.hex": {
+      "size_bytes": 128700,
+      "sha256": "0236fba5de286f9a9ab6380c6a7e30aca9d824f9e2bfa008d7d6bd44ed0cb592"
+    },
+    "gradients_gx.hex": {
+      "size_bytes": 160875,
+      "sha256": "3e949bfaf02de721fa985f0d20d1b58ddec5b60d7b7783a2b5a73483f7122ea6"
+    },
+    "gradients_gy.hex": {
+      "size_bytes": 160875,
+      "sha256": "27d9f0c52a192171705e527590e36d71a757686dc81dffd87e02b456efe0d0fe"
+    },
+    "magnitude_expected.hex": {
+      "size_bytes": 160875,
+      "sha256": "a663b5cff4fbc704b483d93b817add49a04a8b4272554302f49dbe0c6b8a7262"
+    },
+    "edge_expected.hex": {
+      "size_bytes": 128700,
+      "sha256": "29f8c714c3d1cd38a6a79403acd023cec836188ec0e8121bc60363a27935bd5a"
+    },
+    "intermediate_golden.csv": {
+      "size_bytes": 912709,
+      "sha256": "8214e7f00052b3724a05d8f6297957ebb04af57562cc13487022ad681365b597"
+    }
+  }
+}

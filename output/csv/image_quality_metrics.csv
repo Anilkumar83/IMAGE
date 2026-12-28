@@ -1,4 +1,4 @@
-method,mse_img,psnr,ssim,max_pixel_diff
-One's Complement,0.186729,55.418690,0.998504,1
-Truncated-Carry (TCN),0.193566,55.262503,0.999103,2
-Corrected TCN (CTCN),0.000000,inf,1.000000,0
+method,mse_img,mae_img,psnr,ssim,max_pixel_diff,edge_f1,edge_precision,edge_recall
+One's Complement,0.186045,0.186045,55.434622,0.999380,1,0.999045,1.000000,0.998092
+Truncated-Carry (TCN),0.206030,0.176814,54.991509,0.999286,2,0.997290,1.000000,0.994595
+Corrected TCN (CTCN),0.000000,0.000000,inf,1.000000,0,1.000000,1.000000,1.000000

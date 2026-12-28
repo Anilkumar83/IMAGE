@@ -96,10 +96,22 @@ python main.py \
 ## Running Unit Tests
 
 ```bash
-python -m pytest tests/ -v
-# or
-python tests/test_negation_methods.py
+python -m pytest tests/test_negation_methods.py tests/test_phase1_comprehensive.py -v
 ```
+
+## Running Benchmark & Hardware Reference Export
+
+```bash
+python main.py --no_display --benchmark
+```
+
+This generates:
+- `output/images/` — Edge maps, gradients, comparison grids, difference maps
+- `output/graphs/` — `mean_abs_error_vs_m.png`, `mred_vs_m.png`, `psnr_vs_m.png`, `ssim_vs_m.png`, `quality_vs_complexity.png`, `pareto_front.png`
+- `output/csv/` — `summary_results.csv`, `arithmetic_error_metrics.csv`, `image_quality_metrics.csv`, `gradient_statistics.csv`, `m_sweep_results.csv`, `best_configuration.csv`, `benchmark_summary.csv`
+- `output/experiments/` — Non-destructive experiment metadata, configuration, and execution logs
+- `output/hardware_reference/` — `$readmemh`-compatible `.hex` files, `test_vectors.csv`, `intermediate_golden.csv`, `hardware_config.json`, `manifest.json`
+- `docs/phase1/` — Complete repository audit, mathematical audit, bit-width analysis, and verification reports
 
 ---
 

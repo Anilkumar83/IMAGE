@@ -43,7 +43,7 @@ _SRC_DIR = os.path.join(_THIS_DIR, "src")
 if _SRC_DIR not in sys.path:
     sys.path.insert(0, _SRC_DIR)
 
-from image_input import get_image_stats, resize_image
+from image_input import get_image_stats, resize_image, sanitize_input_image
 from sobel_gradient import compute_sobel_gradients, gradient_stats
 from negation_methods import apply_negation, exact_negation, METHOD_NAMES
 from edge_magnitude import compute_all_edge_images, compute_edge_magnitude, normalize_magnitude
@@ -80,37 +80,6 @@ def ensure_default_samples():
         Image.fromarray(arr, mode="L").save(synth_path)
 
 ensure_default_samples()
-
-
-# ---------------------------------------------------------------------------
-# Universal Image Ingestion Pipeline
-# ---------------------------------------------------------------------------
-def sanitize_input_image(pil_img: Image.Image) -> tuple[np.ndarray, np.ndarray]:
-    """
-    Guarantees error-free processing for ANY image format:
-      - Applies EXIF orientation (e.g. mobile photo uploads)
-      - Composites transparent PNG/RGBA/LA/P images onto clean white background
-      - Converts CMYK, Palette, 16-bit, and 1-bit formats to standard RGB
-      - Produces uint8 RGB (H, W, 3) and uint8 Grayscale (H, W)
-    """
-    try:
-        pil_img = ImageOps.exif_transpose(pil_img)
-    except Exception:
-        pass
-
-    # Handle transparency
-    if pil_img.mode in ("RGBA", "LA") or (pil_img.mode == "P" and "transparency" in pil_img.info):
-        pil_rgba = pil_img.convert("RGBA")
-        bg = Image.new("RGBA", pil_rgba.size, (255, 255, 255, 255))
-        composite = Image.alpha_composite(bg, pil_rgba)
-        rgb_img = composite.convert("RGB")
-    elif pil_img.mode != "RGB":
-        rgb_img = pil_img.convert("RGB")
-    else:
-        rgb_img = pil_img
-
-    gray_img = rgb_img.convert("L")
-    return np.array(rgb_img, dtype=np.uint8), np.array(gray_img, dtype=np.uint8)
 
 
 # ---------------------------------------------------------------------------

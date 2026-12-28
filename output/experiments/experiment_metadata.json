@@ -1,0 +1,188 @@
+{
+  "experiment_id": "exp_20261228T143813Z_2be982aa",
+  "timestamp_utc": "2026-12-28T14:38:13.637812+00:00",
+  "input_image": {
+    "filename": "benchmark_house.png",
+    "file_path": "C:\\Users\\ANIL KUMAR\\Downloads\\image edge detection system using different negation methods\\sample_images\\benchmark_house.png",
+    "original_format": "PNG",
+    "original_mode": "RGB",
+    "original_height": 225,
+    "original_width": 143,
+    "processed_height": 225,
+    "processed_width": 143,
+    "pixel_min": 4,
+    "pixel_max": 254,
+    "dtype": "uint8",
+    "sha256": "287d33af8da2617b97efe15a1ba5de63a3f8d408b273e18815738f2b3a533d7e",
+    "was_resized": false
+  },
+  "environment": {
+    "software_version": "1.1.0-phase1",
+    "git_commit": "207a637ff89bcc318b76c213960cfbc63ee55a38",
+    "python_version": "3.14.7",
+    "numpy_version": "2.5.4",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "random_seed": 42
+  },
+  "execution_time_seconds": 12.814421,
+  "metrics": {
+    "arith_results": [
+      {
+        "method": "ones_cpl",
+        "m": 0,
+        "n_bits": 11,
+        "n_samples": 30114,
+        "mean_abs_error": 1.0,
+        "mse_arith": 1.0,
+        "max_abs_error": 1,
+        "min_error": -1,
+        "max_error": -1,
+        "exact_mismatch_count": 30114,
+        "error_rate": 1.0,
+        "mre": -0.16313103799483683,
+        "mred": 0.16313103799483683,
+        "mred_zero_excluded_count": 0
+      },
+      {
+        "method": "tcn",
+        "m": 2,
+        "n_bits": 11,
+        "n_samples": 30114,
+        "mean_abs_error": 0.9218303778973235,
+        "mse_arith": 3.687321511589294,
+        "max_abs_error": 4,
+        "min_error": -4,
+        "max_error": 0,
+        "exact_mismatch_count": 6940,
+        "error_rate": 0.23045759447433087,
+        "mre": -0.0750430766830465,
+        "mred": 0.0750430766830465,
+        "mred_zero_excluded_count": 0
+      },
+      {
+        "method": "ctcn",
+        "m": 2,
+        "n_bits": 11,
+        "n_samples": 30114,
+        "mean_abs_error": 0.0,
+        "mse_arith": 0.0,
+        "max_abs_error": 0,
+        "min_error": 0,
+        "max_error": 0,
+        "exact_mismatch_count": 0,
+        "error_rate": 0.0,
+        "mre": 0.0,
+        "mred": 0.0,
+        "mred_zero_excluded_count": 0
+      }
+    ],
+    "quality_results": [
+      {
+        "method": "One's Complement",
+        "mse_img": 0.18604506604506604,
+        "mae_img": 0.18604506604506604,
+        "psnr": 55.434622039401624,
+        "ssim": 0.9993798917588113,
+        "max_pixel_diff": 1,
+        "edge_f1": 0.9990452954280259,
+        "edge_precision": 1.0,
+        "edge_recall": 0.9980924120389996
+      },
+      {
+        "method": "Truncated-Carry (TCN)",
+        "mse_img": 0.20602952602952604,
+        "mae_img": 0.1768142968142968,
+        "psnr": 54.991508974268044,
+        "ssim": 0.9992856859194174,
+        "max_pixel_diff": 2,
+        "edge_f1": 0.9972902608788057,
+        "edge_precision": 1.0,
+        "edge_recall": 0.9945951674438321
+      },
+      {
+        "method": "Corrected TCN (CTCN)",
+        "mse_img": 0.0,
+        "mae_img": 0.0,
+        "psnr": "Infinity",
+        "ssim": 1.0,
+        "max_pixel_diff": 0,
+        "edge_f1": 1.0,
+        "edge_precision": 1.0,
+        "edge_recall": 1.0
+      }
+    ],
+    "best_config": {
+      "method": "ctcn",
+      "method_label": "Corrected TCN (CTCN)",
+      "m": 1,
+      "mean_abs_error": 0.0,
+      "mse_arith": 0.0,
+      "max_abs_error": 0,
+      "error_rate": 0.0,
+      "mre": 0.0,
+      "mred": 0.0,
+      "mse_img": 0.0,
+      "mae_img": 0.0,
+      "psnr": "Infinity",
+      "ssim": 1.0,
+      "edge_f1": 1.0,
+      "max_pixel_diff": 0,
+      "logic_cost_abs": 2.0,
+      "logic_cost_norm": 0.16666666666666666,
+      "is_pareto_optimal": 1,
+      "psnr_finite": 999.0,
+      "quality_per_cost": 499.5,
+      "selection_reason": "Highest quality/cost score (499.50) with PSNR >= 30.0 dB and SSIM >= 0.95"
+    },
+    "software_runtime": [
+      {
+        "method": "exact",
+        "m": 0,
+        "repeats": 5,
+        "mean_time_ms": 0.3897800110280514,
+        "min_time_ms": 0.38519990630447865,
+        "throughput_mpix_s": 82.54656239333028,
+        "python_version": "3.14.7"
+      },
+      {
+        "method": "ones_cpl",
+        "m": 0,
+        "repeats": 5,
+        "mean_time_ms": 0.35702004097402096,
+        "min_time_ms": 0.354900024831295,
+        "throughput_mpix_s": 90.12099128166662,
+        "python_version": "3.14.7"
+      },
+      {
+        "method": "tcn",
+        "m": 2,
+        "repeats": 5,
+        "mean_time_ms": 0.969559932127595,
+        "min_time_ms": 0.8284000214189291,
+        "throughput_mpix_s": 33.185158476377445,
+        "python_version": "3.14.7"
+      },
+      {
+        "method": "ctcn",
+        "m": 2,
+        "repeats": 5,
+        "mean_time_ms": 1.4010800514370203,
+        "min_time_ms": 1.3417999725788832,
+        "throughput_mpix_s": 22.964426598608448,
+        "python_version": "3.14.7"
+      }
+    ],
+    "hardware_validation": {
+      "status": "PASS",
+      "word_width": 11,
+      "architecture": "ctcn",
+      "tcn_m": 2,
+      "ctcn_m": 2,
+      "dataset_a_vectors": 284,
+      "dataset_a_mismatches": 0,
+      "dataset_b_vectors": 32175,
+      "dataset_b_count_ok": 1,
+      "readback_verified": 1
+    }
+  }
+}

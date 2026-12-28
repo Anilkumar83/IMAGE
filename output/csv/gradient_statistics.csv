@@ -1,2 +1,2 @@
-Gx_min,Gx_max,Gx_mean,Gx_std,Gy_min,Gy_max,Gy_mean,Gy_std,negative_Gx_count,negative_Gy_count
--924,890,5.9803,149.6768,-846,863,0.0438,135.0575,14732,15574
+Gx_min,Gx_max,Gx_mean,Gx_std,Gy_min,Gy_max,Gy_mean,Gy_std,negative_Gx_count,negative_Gy_count,zero_Gx_count,zero_Gy_count,bits_required
+-890,924,-5.9803,149.6768,-863,846,-0.0438,135.0575,15241,14873,2202,1728,11

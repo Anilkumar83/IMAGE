@@ -1,4 +1,4 @@
 Method,m,MAE (arith),MRED,Error Rate,MSE (image),PSNR (dB),SSIM,Max Pixel Diff
-One's Complement,0,1.0000,0.1704,1.0000,0.1867,55.42,0.9985,1
-Truncated-Carry (TCN),2,0.9429,0.0825,0.2357,0.1936,55.26,0.9991,2
+One's Complement,0,1.0000,0.1631,1.0000,0.1860,55.43,0.9994,1
+Truncated-Carry (TCN),2,0.9218,0.0750,0.2305,0.2060,54.99,0.9993,2
 Corrected TCN (CTCN),2,0.0000,0.0000,0.0000,0.0000,∞,1.0000,0

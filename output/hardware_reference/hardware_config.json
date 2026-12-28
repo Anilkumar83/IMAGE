@@ -1,0 +1,18 @@
+{
+  "word_width": 11,
+  "pixel_width": 8,
+  "magnitude_width": 12,
+  "output_width": 8,
+  "signed_format": "twos_complement",
+  "selected_architecture": "ctcn",
+  "tcn_m": 2,
+  "ctcn_m": 2,
+  "image_height": 225,
+  "image_width": 143,
+  "pixel_ordering": "row_major_top_left_to_bottom_right",
+  "border_policy": "reflect",
+  "norm_mode": "normalize",
+  "encoding_format": "fixed_width_hex_readmemh",
+  "dataset_a_vector_count": 284,
+  "dataset_b_vector_count": 32175
+}
