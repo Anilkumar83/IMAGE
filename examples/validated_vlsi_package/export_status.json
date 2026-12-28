@@ -1,0 +1,457 @@
+{
+  "export_id": "vlsi_20261228T163343Z_4c646bcc",
+  "export_mode": "combined",
+  "status": "PASS",
+  "can_download": true,
+  "zip_filename": "vlsi_20261228T163343Z_4c646bcc_combined.zip",
+  "zip_size_bytes": 172100,
+  "files_summary": [
+    {
+      "filename": "hardware_config.json",
+      "size_bytes": 1844,
+      "record_count": 1,
+      "format": "JSON",
+      "bit_width": 11,
+      "signedness": "signed",
+      "description": "Arithmetic architecture and pipeline configuration contract.",
+      "validation_status": "PASS",
+      "error": null
+    },
+    {
+      "filename": "test_vectors.csv",
+      "size_bytes": 12197,
+      "record_count": 290,
+      "format": "CSV",
+      "bit_width": 11,
+      "signedness": "signed",
+      "description": "Standalone arithmetic verification vectors (decimal + HEX).",
+      "validation_status": "PASS",
+      "error": null
+    },
+    {
+      "filename": "input_vectors.hex",
+      "size_bytes": 1160,
+      "record_count": 290,
+      "format": "HEX",
+      "bit_width": 11,
+      "signedness": "signed_twos_complement",
+      "description": "Fixed-width two's-complement arithmetic inputs.",
+      "validation_status": "PASS",
+      "error": null
+    },
+    {
+      "filename": "intermediate_golden.csv",
+      "size_bytes": 14861,
+      "record_count": 290,
+      "format": "CSV",
+      "bit_width": 11,
+      "signedness": "signed",
+      "description": "Intermediate bit splits, carry_out, correction, and golden outputs.",
+      "validation_status": "PASS",
+      "error": null
+    },
+    {
+      "filename": "expected_outputs.hex",
+      "size_bytes": 1160,
+      "record_count": 290,
+      "format": "HEX",
+      "bit_width": 11,
+      "signedness": "signed_twos_complement",
+      "description": "Fixed-width expected arithmetic outputs matching input_vectors.hex.",
+      "validation_status": "PASS",
+      "error": null
+    },
+    {
+      "filename": "manifest.json",
+      "size_bytes": 4925,
+      "record_count": 9,
+      "format": "JSON",
+      "bit_width": null,
+      "signedness": null,
+      "description": "Dataset provenance and SHA-256 manifest.",
+      "validation_status": "PASS",
+      "error": null
+    },
+    {
+      "filename": "grayscale_pixels.hex",
+      "size_bytes": 96525,
+      "record_count": 32175,
+      "format": "HEX",
+      "bit_width": 8,
+      "signedness": "unsigned",
+      "description": "8-bit row-major grayscale image pixels.",
+      "validation_status": "PASS",
+      "error": null
+    },
+    {
+      "filename": "image_config.json",
+      "size_bytes": 1301,
+      "record_count": 1,
+      "format": "JSON",
+      "bit_width": 8,
+      "signedness": "unsigned",
+      "description": "Full-image dimensions, ordering, border policy, and Sobel contract.",
+      "validation_status": "PASS",
+      "error": null
+    },
+    {
+      "filename": "expected_gx_gy.hex",
+      "size_bytes": 257400,
+      "record_count": 64350,
+      "format": "HEX",
+      "bit_width": 11,
+      "signedness": "signed_twos_complement",
+      "description": "Interleaved row-major Gx, Gy (2 lines per pixel: Gx then Gy).",
+      "validation_status": "PASS",
+      "error": null
+    },
+    {
+      "filename": "expected_edge_magnitude.hex",
+      "size_bytes": 128700,
+      "record_count": 32175,
+      "format": "HEX",
+      "bit_width": 12,
+      "signedness": "unsigned",
+      "description": "Raw 12-bit unsigned |Gx|+|Gy| edge magnitudes (unnormalized).",
+      "validation_status": "PASS",
+      "error": null
+    }
+  ],
+  "manifest": {
+    "project_name": "Approximate Negation Based Image Edge Detection Using Multiple Arithmetic Architectures",
+    "export_id": "vlsi_20261228T163343Z_4c646bcc",
+    "export_mode": "combined",
+    "export_version": "2.0.0",
+    "schema_version": "2.0.0",
+    "generated_at_utc": "2026-12-28T16:33:43.732393+00:00",
+    "input_image_identifier": "sample_benchmark_house",
+    "image_dimensions": {
+      "width": 143,
+      "height": 225,
+      "pixel_count": 32175
+    },
+    "configuration": {
+      "architecture": "ctcn",
+      "parameter_m": 2,
+      "word_width_bits": 11,
+      "pixel_width_bits": 8,
+      "gradient_width_bits": 11,
+      "magnitude_width_bits": 12,
+      "border_policy": "reflect",
+      "sobel_convention": "3x3_2d_correlation_unflipped",
+      "expected_gx_gy_ordering": "row_major_interleaved_gx_then_gy_per_pixel",
+      "magnitude_is_raw_unnormalized": true,
+      "random_seed": 42
+    },
+    "validation_status": "PASS",
+    "file_count": 9,
+    "files": {
+      "expected_edge_magnitude.hex": {
+        "filename": "expected_edge_magnitude.hex",
+        "format": "HEX",
+        "description": "Raw 12-bit unsigned |Gx|+|Gy| edge magnitudes (unnormalized).",
+        "record_count": 32175,
+        "bit_width": 12,
+        "signedness": "unsigned",
+        "size_bytes": 128700,
+        "sha256": "a9f39aa12b81f386091e31e8eb1207339a1eb5d779382431792cd60e4321e895"
+      },
+      "expected_gx_gy.hex": {
+        "filename": "expected_gx_gy.hex",
+        "format": "HEX",
+        "description": "Interleaved row-major Gx, Gy (2 lines per pixel: Gx then Gy).",
+        "record_count": 64350,
+        "bit_width": 11,
+        "signedness": "signed_twos_complement",
+        "size_bytes": 257400,
+        "sha256": "dc026176c08767aa1213b2441069f6b1ba6798300666a9aaa2fe4ed984073937"
+      },
+      "expected_outputs.hex": {
+        "filename": "expected_outputs.hex",
+        "format": "HEX",
+        "description": "Fixed-width expected arithmetic outputs matching input_vectors.hex.",
+        "record_count": 290,
+        "bit_width": 11,
+        "signedness": "signed_twos_complement",
+        "size_bytes": 1160,
+        "sha256": "700cf009a6f7dc3cd91f54b5099813f7b2c0d44b91d1a59fe5a5363e274e3771"
+      },
+      "grayscale_pixels.hex": {
+        "filename": "grayscale_pixels.hex",
+        "format": "HEX",
+        "description": "8-bit row-major grayscale image pixels.",
+        "record_count": 32175,
+        "bit_width": 8,
+        "signedness": "unsigned",
+        "size_bytes": 96525,
+        "sha256": "8a2446910bc832c960c9da12b6b0d5a69e192f805b59c913ef7a70a55dbb2112"
+      },
+      "hardware_config.json": {
+        "filename": "hardware_config.json",
+        "format": "JSON",
+        "description": "Arithmetic architecture and pipeline configuration contract.",
+        "record_count": 1,
+        "bit_width": 11,
+        "signedness": "signed",
+        "size_bytes": 1844,
+        "sha256": "0d9bf863edfcbfe593c3a09050b5630a220af954543f63e1a0648388dda4f9fb"
+      },
+      "image_config.json": {
+        "filename": "image_config.json",
+        "format": "JSON",
+        "description": "Full-image dimensions, ordering, border policy, and Sobel contract.",
+        "record_count": 1,
+        "bit_width": 8,
+        "signedness": "unsigned",
+        "size_bytes": 1301,
+        "sha256": "5f27c0d65677e6dd9750a986754581ec2bc354b9a3e58b7699b985996d2477c1"
+      },
+      "input_vectors.hex": {
+        "filename": "input_vectors.hex",
+        "format": "HEX",
+        "description": "Fixed-width two's-complement arithmetic inputs.",
+        "record_count": 290,
+        "bit_width": 11,
+        "signedness": "signed_twos_complement",
+        "size_bytes": 1160,
+        "sha256": "ca73c4416cc8eaba5098314982a08511c8ad98d404a0c42791fe6382f6f60098"
+      },
+      "intermediate_golden.csv": {
+        "filename": "intermediate_golden.csv",
+        "format": "CSV",
+        "description": "Intermediate bit splits, carry_out, correction, and golden outputs.",
+        "record_count": 290,
+        "bit_width": 11,
+        "signedness": "signed",
+        "size_bytes": 14861,
+        "sha256": "61df9cdbb52156b283eeb12580b103c9dfb88abc709f05738322e0ed418ae03c"
+      },
+      "test_vectors.csv": {
+        "filename": "test_vectors.csv",
+        "format": "CSV",
+        "description": "Standalone arithmetic verification vectors (decimal + HEX).",
+        "record_count": 290,
+        "bit_width": 11,
+        "signedness": "signed",
+        "size_bytes": 12197,
+        "sha256": "cf4a9430c5edd4407b46fdad99a84cb0eb4e004eae794005a84510e6fb82c668"
+      }
+    },
+    "assumptions_and_limitations": [
+      "No local filesystem paths are included in this manifest.",
+      "expected_edge_magnitude.hex stores raw 12-bit unsigned |Gx|+|Gy| values, NOT display-normalized pixels.",
+      "expected_gx_gy.hex stores 2 * H * W lines in row-major order: line 2*i = Gx, line 2*i+1 = Gy.",
+      "CTCN equation uses exact carry-out condition (x_low == 0); confirm against original IEEE paper PDF before hardware tape-out.",
+      "No FPGA/ASIC area, power, or timing measurements are included; hardware implementation is external."
+    ]
+  },
+  "validation": {
+    "export_id": "vlsi_20261228T163343Z_4c646bcc",
+    "export_mode": "combined",
+    "validation_status": "PASS",
+    "can_download": true,
+    "validated_at_utc": "2026-12-28T16:33:43.720257+00:00",
+    "summary": {
+      "passed_count": 28,
+      "failed_count": 0,
+      "warning_count": 0,
+      "file_count": 10
+    },
+    "file_results": {
+      "hardware_config.json": {
+        "status": "PASS",
+        "record_count": 1,
+        "error": null
+      },
+      "test_vectors.csv": {
+        "status": "PASS",
+        "record_count": 290,
+        "error": null
+      },
+      "input_vectors.hex": {
+        "status": "PASS",
+        "record_count": 290,
+        "error": null
+      },
+      "intermediate_golden.csv": {
+        "status": "PASS",
+        "record_count": 290,
+        "error": null
+      },
+      "expected_outputs.hex": {
+        "status": "PASS",
+        "record_count": 290,
+        "error": null
+      },
+      "manifest.json": {
+        "status": "PASS",
+        "record_count": 9,
+        "error": null
+      },
+      "grayscale_pixels.hex": {
+        "status": "PASS",
+        "record_count": 32175,
+        "error": null
+      },
+      "image_config.json": {
+        "status": "PASS",
+        "record_count": 1,
+        "error": null
+      },
+      "expected_gx_gy.hex": {
+        "status": "PASS",
+        "record_count": 64350,
+        "error": null
+      },
+      "expected_edge_magnitude.hex": {
+        "status": "PASS",
+        "record_count": 32175,
+        "error": null
+      }
+    },
+    "passed_checks": [
+      {
+        "name": "required_files_present",
+        "status": "PASS",
+        "detail": "expected=10, missing=[]"
+      },
+      {
+        "name": "arithmetic_input_range",
+        "status": "PASS",
+        "detail": "[-1024, 1023] within [-1024, 1023]"
+      },
+      {
+        "name": "arithmetic_boundary_coverage",
+        "status": "PASS",
+        "detail": "Missing=[]"
+      },
+      {
+        "name": "arithmetic_parameter_m_valid",
+        "status": "PASS",
+        "detail": "m=2, valid=[0,11]"
+      },
+      {
+        "name": "independent_exact_match",
+        "status": "PASS",
+        "detail": "mismatches=0/290"
+      },
+      {
+        "name": "independent_approx_match",
+        "status": "PASS",
+        "detail": "mismatches=0/290"
+      },
+      {
+        "name": "carry_condition_match",
+        "status": "PASS",
+        "detail": "mismatches=0/290"
+      },
+      {
+        "name": "image_array_dimensions",
+        "status": "PASS",
+        "detail": "143x225 (32175 pixels)"
+      },
+      {
+        "name": "grayscale_pixel_range",
+        "status": "PASS",
+        "detail": "[4, 254] within [0, 255]"
+      },
+      {
+        "name": "sobel_gradient_range",
+        "status": "PASS",
+        "detail": "Gx=[-890,924], Gy=[-863,846]"
+      },
+      {
+        "name": "raw_magnitude_range",
+        "status": "PASS",
+        "detail": "[0, 1280] within [0, 2040] (12-bit unsigned)"
+      },
+      {
+        "name": "magnitude_equals_l1_sum",
+        "status": "PASS",
+        "detail": "raw_magnitude == abs_gx + abs_gy"
+      },
+      {
+        "name": "format_hardware_config",
+        "status": "PASS",
+        "detail": "Valid JSON schema"
+      },
+      {
+        "name": "format_test_vectors_csv",
+        "status": "PASS",
+        "detail": "290 rows verified"
+      },
+      {
+        "name": "format_input_vectors_hex",
+        "status": "PASS",
+        "detail": "290 x 11-bit hex words"
+      },
+      {
+        "name": "format_intermediate_golden_csv",
+        "status": "PASS",
+        "detail": "290 rows verified"
+      },
+      {
+        "name": "format_expected_outputs_hex",
+        "status": "PASS",
+        "detail": "290 x 11-bit hex words"
+      },
+      {
+        "name": "format_manifest",
+        "status": "PASS",
+        "detail": "Valid manifest JSON"
+      },
+      {
+        "name": "manifest_sha256_integrity",
+        "status": "PASS",
+        "detail": "All 9 checksums match"
+      },
+      {
+        "name": "format_grayscale_pixels_hex",
+        "status": "PASS",
+        "detail": "32175 x 8-bit hex pixels"
+      },
+      {
+        "name": "format_image_config",
+        "status": "PASS",
+        "detail": "Valid JSON schema"
+      },
+      {
+        "name": "format_expected_gx_gy_hex",
+        "status": "PASS",
+        "detail": "64350 interleaved 11-bit hex words"
+      },
+      {
+        "name": "format_expected_edge_magnitude_hex",
+        "status": "PASS",
+        "detail": "32175 x 12-bit raw unsigned words"
+      },
+      {
+        "name": "cross_arith_csv_vs_hex",
+        "status": "PASS",
+        "detail": "test_vectors.csv matches input_vectors.hex & expected_outputs.hex bit-for-bit"
+      },
+      {
+        "name": "cross_image_cfg_vs_pixels",
+        "status": "PASS",
+        "detail": "32175 == 32175"
+      },
+      {
+        "name": "cross_image_cfg_vs_gx_gy",
+        "status": "PASS",
+        "detail": "64350 == 64350"
+      },
+      {
+        "name": "cross_image_cfg_vs_magnitude",
+        "status": "PASS",
+        "detail": "expected_edge_magnitude.hex matches golden raw L1 magnitudes exactly"
+      },
+      {
+        "name": "cross_hw_config_vs_dataset",
+        "status": "PASS",
+        "detail": "hardware_config.json matches selected architecture/parameter/width"
+      }
+    ],
+    "failed_checks": [],
+    "warnings": []
+  }
+}

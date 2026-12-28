@@ -1,0 +1,209 @@
+{
+  "export_id": "vlsi_20261228T163343Z_4c646bcc",
+  "export_mode": "combined",
+  "validation_status": "PASS",
+  "can_download": true,
+  "validated_at_utc": "2026-12-28T16:33:43.720257+00:00",
+  "summary": {
+    "passed_count": 28,
+    "failed_count": 0,
+    "warning_count": 0,
+    "file_count": 10
+  },
+  "file_results": {
+    "hardware_config.json": {
+      "status": "PASS",
+      "record_count": 1,
+      "error": null
+    },
+    "test_vectors.csv": {
+      "status": "PASS",
+      "record_count": 290,
+      "error": null
+    },
+    "input_vectors.hex": {
+      "status": "PASS",
+      "record_count": 290,
+      "error": null
+    },
+    "intermediate_golden.csv": {
+      "status": "PASS",
+      "record_count": 290,
+      "error": null
+    },
+    "expected_outputs.hex": {
+      "status": "PASS",
+      "record_count": 290,
+      "error": null
+    },
+    "manifest.json": {
+      "status": "PASS",
+      "record_count": 9,
+      "error": null
+    },
+    "grayscale_pixels.hex": {
+      "status": "PASS",
+      "record_count": 32175,
+      "error": null
+    },
+    "image_config.json": {
+      "status": "PASS",
+      "record_count": 1,
+      "error": null
+    },
+    "expected_gx_gy.hex": {
+      "status": "PASS",
+      "record_count": 64350,
+      "error": null
+    },
+    "expected_edge_magnitude.hex": {
+      "status": "PASS",
+      "record_count": 32175,
+      "error": null
+    }
+  },
+  "passed_checks": [
+    {
+      "name": "required_files_present",
+      "status": "PASS",
+      "detail": "expected=10, missing=[]"
+    },
+    {
+      "name": "arithmetic_input_range",
+      "status": "PASS",
+      "detail": "[-1024, 1023] within [-1024, 1023]"
+    },
+    {
+      "name": "arithmetic_boundary_coverage",
+      "status": "PASS",
+      "detail": "Missing=[]"
+    },
+    {
+      "name": "arithmetic_parameter_m_valid",
+      "status": "PASS",
+      "detail": "m=2, valid=[0,11]"
+    },
+    {
+      "name": "independent_exact_match",
+      "status": "PASS",
+      "detail": "mismatches=0/290"
+    },
+    {
+      "name": "independent_approx_match",
+      "status": "PASS",
+      "detail": "mismatches=0/290"
+    },
+    {
+      "name": "carry_condition_match",
+      "status": "PASS",
+      "detail": "mismatches=0/290"
+    },
+    {
+      "name": "image_array_dimensions",
+      "status": "PASS",
+      "detail": "143x225 (32175 pixels)"
+    },
+    {
+      "name": "grayscale_pixel_range",
+      "status": "PASS",
+      "detail": "[4, 254] within [0, 255]"
+    },
+    {
+      "name": "sobel_gradient_range",
+      "status": "PASS",
+      "detail": "Gx=[-890,924], Gy=[-863,846]"
+    },
+    {
+      "name": "raw_magnitude_range",
+      "status": "PASS",
+      "detail": "[0, 1280] within [0, 2040] (12-bit unsigned)"
+    },
+    {
+      "name": "magnitude_equals_l1_sum",
+      "status": "PASS",
+      "detail": "raw_magnitude == abs_gx + abs_gy"
+    },
+    {
+      "name": "format_hardware_config",
+      "status": "PASS",
+      "detail": "Valid JSON schema"
+    },
+    {
+      "name": "format_test_vectors_csv",
+      "status": "PASS",
+      "detail": "290 rows verified"
+    },
+    {
+      "name": "format_input_vectors_hex",
+      "status": "PASS",
+      "detail": "290 x 11-bit hex words"
+    },
+    {
+      "name": "format_intermediate_golden_csv",
+      "status": "PASS",
+      "detail": "290 rows verified"
+    },
+    {
+      "name": "format_expected_outputs_hex",
+      "status": "PASS",
+      "detail": "290 x 11-bit hex words"
+    },
+    {
+      "name": "format_manifest",
+      "status": "PASS",
+      "detail": "Valid manifest JSON"
+    },
+    {
+      "name": "manifest_sha256_integrity",
+      "status": "PASS",
+      "detail": "All 9 checksums match"
+    },
+    {
+      "name": "format_grayscale_pixels_hex",
+      "status": "PASS",
+      "detail": "32175 x 8-bit hex pixels"
+    },
+    {
+      "name": "format_image_config",
+      "status": "PASS",
+      "detail": "Valid JSON schema"
+    },
+    {
+      "name": "format_expected_gx_gy_hex",
+      "status": "PASS",
+      "detail": "64350 interleaved 11-bit hex words"
+    },
+    {
+      "name": "format_expected_edge_magnitude_hex",
+      "status": "PASS",
+      "detail": "32175 x 12-bit raw unsigned words"
+    },
+    {
+      "name": "cross_arith_csv_vs_hex",
+      "status": "PASS",
+      "detail": "test_vectors.csv matches input_vectors.hex & expected_outputs.hex bit-for-bit"
+    },
+    {
+      "name": "cross_image_cfg_vs_pixels",
+      "status": "PASS",
+      "detail": "32175 == 32175"
+    },
+    {
+      "name": "cross_image_cfg_vs_gx_gy",
+      "status": "PASS",
+      "detail": "64350 == 64350"
+    },
+    {
+      "name": "cross_image_cfg_vs_magnitude",
+      "status": "PASS",
+      "detail": "expected_edge_magnitude.hex matches golden raw L1 magnitudes exactly"
+    },
+    {
+      "name": "cross_hw_config_vs_dataset",
+      "status": "PASS",
+      "detail": "hardware_config.json matches selected architecture/parameter/width"
+    }
+  ],
+  "failed_checks": [],
+  "warnings": []
+}

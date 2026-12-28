@@ -15,7 +15,15 @@ hardware/sim/*.pb
 hardware/sim/*.wdb
 hardware/sim/.Xil/
 
-# OS / IDE
+# OS / IDE / Local tools
 .DS_Store
 Thumbs.db
 .vscode/
+.jetro/
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
+
+# Backend runtime uploads / temp experiments / exports
+backend/generated/

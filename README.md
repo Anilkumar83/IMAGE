@@ -168,7 +168,27 @@ For m=n: equals exact negation
 ### Corrected TCN (CTCN, parameter m)
 $$\text{CTCN}(x, m) = \text{TCN}(x, m) + c_{out} \cdot 2^m$$
 
-where $c_{out} = 1$ if the low m bits of x are non-zero (carry exits position m−1).
+where $c_{out} = 1$ if the low $m$ bits of $x$ are all zero ($x_{\text{low}} = 0$) for $1 \le m < W$ (exact carry-out condition from two's-complement negation of the lower $m$ bits). Confirm against the original IEEE paper PDF before external hardware sign-off.
+
+---
+
+## Platform v2.0.0 Quickstart (React + Flask + 10 Validated VLSI Files)
+
+```powershell
+# 1. Run backend & scientific tests
+python -m pytest tests/test_negation_methods.py tests/test_phase1_comprehensive.py backend/tests/test_backend_suite.py -v
+
+# 2. Build React + TypeScript frontend (served directly by Flask)
+cd frontend
+npm install
+npm run build
+cd ..
+
+# 3. Start platform on http://127.0.0.1:5000
+python backend/app.py
+```
+
+Full documentation is in `documentation/`, and a pre-generated validated 10-file VLSI reference package is in `examples/validated_vlsi_package/`.
 
 ---
 

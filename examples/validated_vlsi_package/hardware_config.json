@@ -1,0 +1,48 @@
+{
+  "project_name": "Approximate Negation Based Image Edge Detection Using Multiple Arithmetic Architectures",
+  "schema_version": "2.0.0",
+  "software_version": "2.0.0",
+  "export_id": "vlsi_20261228T163343Z_4c646bcc",
+  "generated_at_utc": "2026-12-28T16:33:43.334346+00:00",
+  "architecture": {
+    "key": "ctcn",
+    "name": "Corrected Truncated Carry Negation (CTCN)",
+    "parameter_m": 2,
+    "parameter_m_meaning": "Carry-chain width in LSBs (0 <= m <= word_width) for TCN/CTCN; 0 otherwise."
+  },
+  "arithmetic": {
+    "word_width_bits": 11,
+    "hex_digits_per_word": 3,
+    "signedness": "signed",
+    "encoding": "twos_complement",
+    "overflow_policy": "modular_wrap_2_pow_W",
+    "rounding_policy": "none_integer_exact",
+    "signed_min": -1024,
+    "signed_max": 1023
+  },
+  "image_pipeline_conventions": {
+    "pixel_width_bits": 8,
+    "pixel_signedness": "unsigned",
+    "pixel_ordering": "row_major_top_left_to_bottom_right",
+    "border_policy": "reflect",
+    "gradient_convention": "sobel_3x3_2d_correlation_unflipped",
+    "gradient_width_bits": 11,
+    "theoretical_gradient_range": [
+      -1020,
+      1020
+    ],
+    "magnitude_convention": "L1_sum_abs_gx_plus_abs_gy",
+    "magnitude_width_bits": 12,
+    "theoretical_magnitude_range": [
+      0,
+      2040
+    ],
+    "exported_magnitude_is_raw": true,
+    "display_normalization_mode_separate": "normalize"
+  },
+  "provenance": {
+    "random_seed": 42,
+    "equation_note": "CTCN uses carry_out = 1 iff (x & (2^m - 1)) == 0 for 1 <= m < W, derived from exact two's-complement carry propagation. Base IEEE paper PDF was not included in repository; confirm equation against source paper before ASIC/FPGA sign-off.",
+    "hardware_claims_disclaimer": "Software-generated reference configuration only. Contains no FPGA/ASIC area, timing, or power measurements."
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": "2.0.0",
+  "image_identifier": "sample_benchmark_house",
+  "width": 143,
+  "height": 225,
+  "pixel_count": 32175,
+  "pixel_depth_bits": 8,
+  "pixel_hex_digits": 2,
+  "pixel_format": "unsigned_integer_hex",
+  "color_model": "grayscale_8bit_L",
+  "pixel_ordering": "row_major_top_left_to_bottom_right",
+  "border_policy": "reflect",
+  "sobel_kernel_convention": {
+    "operator": "3x3_2d_correlation_unflipped",
+    "gx_kernel": [
+      [
+        -1,
+        0,
+        1
+      ],
+      [
+        -2,
+        0,
+        2
+      ],
+      [
+        -1,
+        0,
+        1
+      ]
+    ],
+    "gy_kernel": [
+      [
+        -1,
+        -2,
+        -1
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  "gradient_width_bits": 11,
+  "gradient_signedness": "signed_twos_complement",
+  "gradient_hex_digits": 3,
+  "expected_gx_gy_format": "interleaved_2_lines_per_pixel_gx_then_gy",
+  "expected_gx_gy_line_count": 64350,
+  "output_magnitude_width_bits": 12,
+  "output_magnitude_signedness": "unsigned",
+  "output_magnitude_hex_digits": 3,
+  "output_magnitude_is_raw": true,
+  "selected_architecture": "ctcn",
+  "parameter_m": 2,
+  "grayscale_sha256": "a10534f0eff13134c95752346ad1c7ddedff973efee4740a22e4490f50931c97"
+}

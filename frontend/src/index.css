@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+  body {
+    background-color: #ffffff;
+    color: #0a0a0b;
+  }
+}
+
+.lab-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(228, 228, 231, 0.55) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(228, 228, 231, 0.55) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.surface-card {
+  @apply bg-white border border-neutral-200 rounded-lg transition-colors;
+}
+
+.mono-num {
+  @apply font-mono tabular-nums;
+}
+
+.eq-block {
+  @apply font-mono text-sm bg-neutral-50 border border-neutral-200 rounded-md px-4 py-3 text-neutral-900 overflow-x-auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
