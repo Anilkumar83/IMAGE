@@ -267,6 +267,10 @@ def test_flask_rest_api_end_to_end():
     assert ": Infinity" not in raw and ": NaN" not in raw
     exp_data = r_exp.get_json()
     assert len(exp_data["comparison_table"]) == 4
+    rows_by_m = {r["method"]: r for r in exp_data["comparison_table"]}
+    assert rows_by_m["ones_cpl"]["raw_changed_pixels"] > 0
+    assert rows_by_m["ctcn"]["raw_changed_pixels"] == 0
+    assert "raw_diff" in exp_data["images"] and "overlay" in exp_data["images"]
     exp_id = exp_data["experiment_id"]
 
     # Fetch stored experiment result

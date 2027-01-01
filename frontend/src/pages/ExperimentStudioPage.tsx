@@ -52,14 +52,17 @@ export function ExperimentStudioPage({
   const [error, setError] = useState<string | null>(null);
   const [wipePos, setWipePos] = useState(50);
   const [compareRight, setCompareRight] = useState<'ones_cpl' | 'tcn' | 'ctcn'>('tcn');
+  const [diffView, setDiffView] = useState<'overlay' | 'raw_diff' | 'diff'>('overlay');
 
   useEffect(() => {
     fetchSamples().then(setSamples).catch(() => {});
   }, []);
 
   const executeRun = useCallback(
-    async (srcOverride?: ActiveSource) => {
+    async (srcOverride?: ActiveSource, mTcnOverride?: number, mCtcnOverride?: number) => {
       const src = srcOverride || activeSource;
+      const effTcn = mTcnOverride !== undefined ? mTcnOverride : mTcn;
+      const effCtcn = mCtcnOverride !== undefined ? mCtcnOverride : mCtcn;
       setLoading(true);
       setError(null);
       try {
@@ -67,8 +70,8 @@ export function ExperimentStudioPage({
           image_id: src.kind === 'upload' ? src.imageId : undefined,
           sample_name: src.kind === 'sample' ? src.sampleName : undefined,
           method: selectedMethod,
-          m_tcn: mTcn,
-          m_ctcn: mCtcn,
+          m_tcn: effTcn,
+          m_ctcn: effCtcn,
           bit_width: bitWidth,
           max_dim: maxDim,
           border_policy: borderPolicy,
@@ -329,6 +332,60 @@ export function ExperimentStudioPage({
                 />
               </div>
             </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="text-[11px] font-mono text-neutral-500 mr-1">Quick variation presets:</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setMTcn(2);
+                  setMCtcn(2);
+                  executeRun(undefined, 2, 2);
+                }}
+                className="px-2.5 py-1 text-[11px] font-mono rounded border border-neutral-300 bg-white hover:bg-neutral-50"
+              >
+                m=2 (subtle)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMTcn(6);
+                  setMCtcn(2);
+                  executeRun(undefined, 6, 2);
+                }}
+                className="px-2.5 py-1 text-[11px] font-mono rounded border border-neutral-300 bg-white hover:bg-neutral-50"
+              >
+                TCN m=6 (visible)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMTcn(8);
+                  setMCtcn(0);
+                  executeRun(undefined, 8, 0);
+                }}
+                className="px-2.5 py-1 text-[11px] font-mono rounded border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
+              >
+                TCN m=8 / CTCN m=0 (strong)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const next: ActiveSource = {
+                    kind: 'sample',
+                    sampleName: 'texture_benchmark.png',
+                    displayName: 'texture_benchmark.png',
+                  };
+                  setActiveSource(next);
+                  setMTcn(2);
+                  setMCtcn(2);
+                  executeRun(next, 2, 2);
+                }}
+                className="px-2.5 py-1 text-[11px] font-mono rounded border border-blue-300 bg-blue-50 text-blue-900 hover:bg-blue-100"
+              >
+                texture_benchmark (amplified)
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-neutral-200">
@@ -439,59 +496,196 @@ export function ExperimentStudioPage({
               </div>
 
               <div className="lg:col-span-5 space-y-3">
-                <div className="text-xs font-mono uppercase tracking-wider text-neutral-500">
-                  Difference Heatmap (|{compareRight} − Exact|)
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs font-mono uppercase tracking-wider text-neutral-500">
+                    {diffView === 'overlay'
+                      ? 'Changed-Pixel Overlay'
+                      : diffView === 'raw_diff'
+                      ? 'Raw 12-bit Diff Heatmap'
+                      : 'Display 8-bit Diff Heatmap'}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    {([
+                      ['overlay', 'Overlay'],
+                      ['raw_diff', 'Raw Δ'],
+                      ['diff', 'Disp Δ'],
+                    ] as const).map(([key, label]) => (
+                      <button
+                        key={key}
+                        onClick={() => setDiffView(key)}
+                        className={`px-2 py-0.5 text-[10px] font-mono rounded border ${
+                          diffView === key
+                            ? 'bg-neutral-950 text-white border-neutral-950'
+                            : 'bg-white text-neutral-600 border-neutral-300 hover:bg-neutral-50'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <div className="rounded-md border border-neutral-200 overflow-hidden bg-neutral-950 aspect-[4/3] max-h-[280px] flex items-center justify-center">
-                  <img src={result.images.diff[compareRight]} alt="Difference heatmap" className="w-full h-full object-contain" />
+                  <img
+                    src={
+                      diffView === 'overlay'
+                        ? result.images.overlay[compareRight]
+                        : diffView === 'raw_diff'
+                        ? result.images.raw_diff[compareRight]
+                        : result.images.diff[compareRight]
+                    }
+                    alt="Difference visualization"
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 {(() => {
                   const row = result.comparison_table.find((r) => r.method === compareRight);
                   return row ? (
-                    <div className="grid grid-cols-3 gap-2 text-center font-mono text-xs">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center font-mono text-xs">
+                      <div className="p-2 rounded bg-neutral-50 border border-neutral-200">
+                        <div className="text-[10px] text-neutral-500">Raw Px Diff</div>
+                        <div className="font-semibold text-neutral-950">{row.raw_changed_pixels.toLocaleString()}</div>
+                      </div>
+                      <div className="p-2 rounded bg-neutral-50 border border-neutral-200">
+                        <div className="text-[10px] text-neutral-500">Raw Max Δ</div>
+                        <div className="font-semibold text-neutral-950">{row.raw_mag_max_diff ?? 0}</div>
+                      </div>
+                      <div className="p-2 rounded bg-neutral-50 border border-neutral-200">
+                        <div className="text-[10px] text-neutral-500">Disp Max Δ</div>
+                        <div className="font-semibold text-neutral-950">{row.max_pixel_diff}/255</div>
+                      </div>
                       <div className="p-2 rounded bg-neutral-50 border border-neutral-200">
                         <div className="text-[10px] text-neutral-500">PSNR</div>
                         <div className="font-semibold text-neutral-950">{row.psnr_display.replace(' (Lossless)', '')}</div>
                       </div>
-                      <div className="p-2 rounded bg-neutral-50 border border-neutral-200">
-                        <div className="text-[10px] text-neutral-500">SSIM</div>
-                        <div className="font-semibold text-neutral-950">{row.ssim.toFixed(4)}</div>
-                      </div>
-                      <div className="p-2 rounded bg-neutral-50 border border-neutral-200">
-                        <div className="text-[10px] text-neutral-500">Max Diff</div>
-                        <div className="font-semibold text-neutral-950">{row.max_pixel_diff}</div>
-                      </div>
                     </div>
                   ) : null;
                 })()}
+                <p className="text-[11px] text-neutral-500 leading-snug">
+                  Analytical view only (not raw edge output): amber = raw magnitude Δ of 1–3, crimson = raw Δ ≥ 4.
+                </p>
               </div>
             </div>
           </div>
 
           {/* Complete Visual Pipeline Gallery */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-neutral-950">Complete Pipeline &amp; Four Architecture Outputs</h3>
+            <div className="flex flex-col gap-2">
+              <h3 className="text-lg font-semibold text-neutral-950">Complete Pipeline &amp; Four Architecture Outputs</h3>
+              <div className="rounded-md border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs text-blue-950 leading-relaxed">
+                <strong>Why do the 8-bit grayscale edge images look very similar at small m?</strong>{' '}
+                The raw outputs genuinely differ across thousands of pixels, but on high-contrast images
+                (global max = <span className="font-mono">{result.configuration.shared_global_max}</span>), a −1 or −4 raw negation error scales down to only{' '}
+                <strong>1–2 gray levels out of 255</strong> — nearly invisible to the naked eye. Also,{' '}
+                <strong>CTCN (m ≥ 1)</strong> mathematically restores the exact dropped carry (<code>x_low == 0</code>),
+                giving <strong>0 error</strong> relative to Exact. Check the real spatial variation maps below or click{' '}
+                <strong>TCN m=8 / CTCN m=0</strong> or <strong>texture_benchmark</strong> above to inspect larger visible changes.
+              </div>
+            </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                { title: 'Original Input', tag: 'RGB', src: result.images.original },
-                { title: 'Grayscale (8-bit)', tag: 'uint8', src: result.images.grayscale },
-                { title: 'Sobel Gx', tag: 'signed 11-bit', src: result.images.gx },
-                { title: 'Sobel Gy', tag: 'signed 11-bit', src: result.images.gy },
-                { title: 'Exact Negation', tag: 'Reference', src: result.images.exact },
-                { title: "One's Complement", tag: 'm=0', src: result.images.ones_cpl },
-                { title: `TCN (m=${result.configuration.m_tcn})`, tag: 'Approx', src: result.images.tcn },
-                { title: `CTCN (m=${result.configuration.m_ctcn})`, tag: 'Corrected', src: result.images.ctcn },
+                { key: 'original', title: 'Original Input', tag: 'RGB', src: result.images.original, note: 'Source image' },
+                { key: 'grayscale', title: 'Grayscale (8-bit)', tag: 'uint8', src: result.images.grayscale, note: 'BT.601 luminance' },
+                { key: 'gx', title: 'Sobel Gx', tag: 'signed 11-bit', src: result.images.gx, note: `[${result.sobel_info.statistics.gx_min}, ${result.sobel_info.statistics.gx_max}]` },
+                { key: 'gy', title: 'Sobel Gy', tag: 'signed 11-bit', src: result.images.gy, note: `[${result.sobel_info.statistics.gy_min}, ${result.sobel_info.statistics.gy_max}]` },
+                ...(['exact', 'ones_cpl', 'tcn', 'ctcn'] as const).map((meth) => {
+                  const row = result.comparison_table.find((r) => r.method === meth);
+                  const title =
+                    meth === 'exact'
+                      ? 'Exact Negation'
+                      : meth === 'ones_cpl'
+                      ? "One's Complement"
+                      : meth === 'tcn'
+                      ? `TCN (m=${result.configuration.m_tcn})`
+                      : `CTCN (m=${result.configuration.m_ctcn})`;
+                  const tag = meth === 'exact' ? 'Reference' : `raw Δ≤${row?.raw_mag_max_diff ?? 0}`;
+                  const note =
+                    meth === 'exact'
+                      ? 'Golden baseline (0 diff)'
+                      : row && row.raw_changed_pixels > 0
+                      ? `${row.raw_changed_pixels.toLocaleString()} raw px differ (${row.raw_changed_pct}%) · disp Δ≤${row.max_pixel_diff}/255`
+                      : '0 px differ (exact carry restore)';
+                  return { key: meth, title, tag, src: result.images[meth], note };
+                }),
               ].map((img) => (
-                <figure key={img.title} className="surface-card overflow-hidden">
+                <figure key={img.key} className="surface-card overflow-hidden">
                   <div className="px-3 py-2 border-b border-neutral-200 flex items-center justify-between gap-2 bg-neutral-50">
                     <figcaption className="text-xs font-medium text-neutral-900 truncate">{img.title}</figcaption>
-                    <span className="font-mono text-[10px] text-neutral-500 shrink-0">{img.tag}</span>
+                    <span className="font-mono text-[10px] text-neutral-600 shrink-0">{img.tag}</span>
                   </div>
                   <div className="bg-neutral-950 aspect-square max-h-60 flex items-center justify-center p-1">
                     <img src={img.src} alt={img.title} className="max-w-full max-h-full object-contain" />
                   </div>
+                  <div className="px-3 py-1.5 border-t border-neutral-200 bg-white font-mono text-[10px] text-neutral-600 truncate">
+                    {img.note}
+                  </div>
                 </figure>
               ))}
+            </div>
+          </div>
+
+          {/* Real Spatial Variation Maps (Side-by-Side) */}
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-semibold text-neutral-950">Real Spatial Variation vs. Exact (Amplified Analytical Maps)</h3>
+                <p className="text-xs text-neutral-500">
+                  Shows every real pixel where each approximate architecture deviates from Exact Two&apos;s Complement (edge maps above are never artificially altered).
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {([
+                  ['overlay', 'Changed-Pixel Overlay'],
+                  ['raw_diff', 'Raw 12-bit Diff'],
+                  ['diff', 'Display 8-bit Diff'],
+                ] as const).map(([key, label]) => (
+                  <button
+                    key={key}
+                    onClick={() => setDiffView(key)}
+                    className={`px-3 py-1 text-xs font-mono rounded border ${
+                      diffView === key
+                        ? 'bg-neutral-950 text-white border-neutral-950'
+                        : 'bg-white text-neutral-700 border-neutral-300 hover:bg-neutral-50'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {(['ones_cpl', 'tcn', 'ctcn'] as const).map((meth) => {
+                const row = result.comparison_table.find((r) => r.method === meth);
+                const imgSrc =
+                  diffView === 'overlay'
+                    ? result.images.overlay[meth]
+                    : diffView === 'raw_diff'
+                    ? result.images.raw_diff[meth]
+                    : result.images.diff[meth];
+                const title =
+                  meth === 'ones_cpl'
+                    ? "One's Complement − Exact"
+                    : meth === 'tcn'
+                    ? `TCN (m=${result.configuration.m_tcn}) − Exact`
+                    : `CTCN (m=${result.configuration.m_ctcn}) − Exact`;
+                return (
+                  <figure key={meth} className="surface-card overflow-hidden">
+                    <div className="px-3 py-2 border-b border-neutral-200 flex items-center justify-between gap-2 bg-neutral-50">
+                      <figcaption className="text-xs font-semibold text-neutral-900">{title}</figcaption>
+                      <span className="font-mono text-[10px] text-neutral-600">
+                        {row?.raw_changed_pixels.toLocaleString() ?? 0} px
+                      </span>
+                    </div>
+                    <div className="bg-neutral-950 aspect-[4/3] max-h-64 flex items-center justify-center p-1">
+                      <img src={imgSrc} alt={title} className="max-w-full max-h-full object-contain" />
+                    </div>
+                    <div className="px-3 py-2 border-t border-neutral-200 bg-white font-mono text-[10px] text-neutral-600 flex items-center justify-between">
+                      <span>Raw max Δ = {row?.raw_mag_max_diff ?? 0}</span>
+                      <span>Disp max Δ = {row?.max_pixel_diff ?? 0}/255</span>
+                      <span>PSNR: {row?.psnr_display.replace(' (Lossless)', '')}</span>
+                    </div>
+                  </figure>
+                );
+              })}
             </div>
           </div>
         </div>
