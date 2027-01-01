@@ -101,7 +101,10 @@ def run_comparison_experiment(
 
     quality_metrics: dict[str, dict] = {}
     diff_urls: dict[str, str] = {}
+    raw_diff_urls: dict[str, str] = {}
+    overlay_urls: dict[str, str] = {}
     comparison_table: list[dict] = []
+    total_pixels = int(exact_edge.size)
 
     for meth in ("exact", "ones_cpl", "tcn", "ctcn"):
         qm = evaluate_image_pair(
@@ -112,9 +115,27 @@ def run_comparison_experiment(
             raw_approx_mag=raw_mags[meth],
         )
         quality_metrics[meth] = qm
+        raw_diff_arr = np.abs(raw_mags[meth].astype(np.int32) - raw_mags["exact"].astype(np.int32))
+        disp_diff_arr = np.abs(display_edges[meth].astype(np.int32) - exact_edge.astype(np.int32))
+        raw_changed = int((raw_diff_arr > 0).sum())
+        disp_changed = int((disp_diff_arr > 0).sum())
+
         if meth != "exact":
-            diff_arr = np.abs(display_edges[meth].astype(np.int32) - exact_edge.astype(np.int32))
-            diff_urls[meth] = _png_data_url(diff_arr, cmap="inferno")
+            diff_urls[meth] = _png_data_url(disp_diff_arr, cmap="inferno")
+            raw_diff_urls[meth] = _png_data_url(raw_diff_arr, cmap="inferno")
+            # Analytical RGB overlay: real exact edge map with changed raw pixels highlighted
+            overlay_rgb = np.stack([exact_edge, exact_edge, exact_edge], axis=-1).astype(np.uint8)
+            minor_mask = (raw_diff_arr > 0) & (raw_diff_arr < 4)
+            major_mask = raw_diff_arr >= 4
+            if np.any(minor_mask):
+                overlay_rgb[minor_mask] = (
+                    0.35 * overlay_rgb[minor_mask] + 0.65 * np.array([245, 158, 11])
+                ).astype(np.uint8)
+            if np.any(major_mask):
+                overlay_rgb[major_mask] = (
+                    0.2 * overlay_rgb[major_mask] + 0.8 * np.array([220, 38, 38])
+                ).astype(np.uint8)
+            overlay_urls[meth] = _png_data_url(overlay_rgb, mode="RGB")
 
         comparison_table.append({
             "method": meth,
@@ -135,6 +156,10 @@ def run_comparison_experiment(
             "edge_f1": qm["edge_f1"],
             "raw_mag_mae": qm["raw_mag_mae"],
             "raw_mag_max_diff": qm["raw_mag_max_diff"],
+            "raw_changed_pixels": raw_changed,
+            "raw_changed_pct": round(100.0 * raw_changed / max(total_pixels, 1), 2),
+            "display_changed_pixels": disp_changed,
+            "display_changed_pct": round(100.0 * disp_changed / max(total_pixels, 1), 2),
         })
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
@@ -184,6 +209,8 @@ def run_comparison_experiment(
             "tcn": _png_data_url(display_edges["tcn"], mode="L"),
             "ctcn": _png_data_url(display_edges["ctcn"], mode="L"),
             "diff": diff_urls,
+            "raw_diff": raw_diff_urls,
+            "overlay": overlay_urls,
         },
     }
 

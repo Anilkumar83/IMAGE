@@ -35,6 +35,10 @@ export interface ComparisonRow {
   edge_f1: number;
   raw_mag_mae: number | null;
   raw_mag_max_diff: number | null;
+  raw_changed_pixels: number;
+  raw_changed_pct: number;
+  display_changed_pixels: number;
+  display_changed_pct: number;
 }
 
 export interface ExperimentResult {
@@ -105,6 +109,16 @@ export interface ExperimentResult {
     tcn: string;
     ctcn: string;
     diff: {
+      ones_cpl: string;
+      tcn: string;
+      ctcn: string;
+    };
+    raw_diff: {
+      ones_cpl: string;
+      tcn: string;
+      ctcn: string;
+    };
+    overlay: {
       ones_cpl: string;
       tcn: string;
       ctcn: string;
